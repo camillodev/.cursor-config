@@ -89,7 +89,7 @@ function copyDir(src, dest) {
  */
 function mergeGitignore(projectPath) {
   const gitignorePath = path.join(projectPath, '.gitignore');
-  const templateGitignore = path.join(__dirname, '..', 'templates', '.gitignore');
+  const templateGitignore = path.join(__dirname, 'templates', '.gitignore');
   
   let existingContent = '';
   if (fs.existsSync(gitignorePath)) {
