@@ -1,0 +1,214 @@
+# Configuração do Cursor - .gitignore
+
+# ====================
+# Arquivos Sensíveis
+# ====================
+
+# Variáveis de ambiente e secrets
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+.env.test
+
+# Tokens e credenciais
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+secrets.json
+credentials.json
+
+# Configurações locais sensíveis
+**/mcp.json.local
+**/.cursor/mcp-local.json
+
+# ====================
+# Node.js
+# ====================
+
+# Dependências
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Build outputs
+dist/
+dist-ssr/
+build/
+out/
+*.local
+
+# Caches
+.npm
+.eslintcache
+.node_repl_history
+*.tsbuildinfo
+.cache/
+
+# ====================
+# Python
+# ====================
+
+# Byte-compiled / optimized
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+.eggs/
+
+# ====================
+# IDEs e Editores
+# ====================
+
+# VS Code / Cursor (mantém apenas configuração global)
+.vscode/settings.json
+.vscode/launch.json
+.vscode/*.code-snippets
+
+# Cursor - Arquivos temporários e locais
+.cursor/ai-tracking/
+.cursor/projects/
+.cursor/ide_state.json
+
+# JetBrains IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+
+# ====================
+# Sistema Operacional
+# ====================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Linux
+*~
+.directory
+.Trash-*
+
+# ====================
+# Logs e Temporários
+# ====================
+
+# Logs gerais
+logs/
+*.log
+
+# Arquivos temporários
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+
+# ====================
+# Testes e Cobertura
+# ====================
+
+# Coverage reports
+coverage/
+*.lcov
+.nyc_output/
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Test outputs
+test-results/
+junit.xml
+
+# ====================
+# Build e Deploy
+# ====================
+
+# Docker
+.dockerignore
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# ====================
+# O que MANTER no Git
+# ====================
+
+# ✅ Mantenha estes arquivos:
+# .cursor/mcp.json (configuração MCP do projeto)
+# .cursor/rules.md (regras do projeto)
+# .cursor/commands/ (comandos personalizados)
+# .cursor/templates/ (templates de PR, etc)
+# .gitignore (este arquivo)
+
+# ====================
+# Notas
+# ====================
+
+# Configurações sensíveis (tokens, senhas) devem ficar em:
+# - Variáveis de ambiente (.env)
+# - Arquivo mcp.json.local (não versionado)
+# - Configuração global do Cursor (~/.cursor/)
+
+# Para configuração local do MCP (com tokens):
+# 1. Crie .cursor/mcp.json.local
+# 2. Adicione seus tokens lá
+# 3. Este arquivo é ignorado automaticamente
+

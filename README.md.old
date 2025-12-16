@@ -1,0 +1,498 @@
+# Configuração Cursor - Commits Atômicos e Automação
+
+Configuração completa do Cursor IDE com MCPs (Model Context Protocol) e comandos personalizados para automatizar fluxo de trabalho Git, commits atômicos, code review e Pull Requests.
+
+## 📋 Índice
+
+- [O que é isso?](#o-que-é-isso)
+- [Estrutura do Projeto](#estrutura-do-projeto)
+- [Instalação](#instalação)
+- [Comandos Disponíveis](#comandos-disponíveis)
+- [Configuração MCP](#configuração-mcp)
+- [Guia de Uso](#guia-de-uso)
+- [Boas Práticas](#boas-práticas)
+- [Troubleshooting](#troubleshooting)
+
+## 🎯 O que é isso?
+
+Esta é uma configuração profissional do Cursor IDE que automatiza tarefas comuns de desenvolvimento:
+
+- ✅ **Commits Atômicos**: Garante que cada commit seja focado e completo
+- ✅ **Conventional Commits**: Mensagens padronizadas automaticamente
+- ✅ **Organização Automática**: IA analisa mudanças e separa em commits lógicos
+- ✅ **Code Review**: Revisão automática com classificação por severidade
+- ✅ **Pull Requests**: Criação automática de PRs com GitHub CLI
+- ✅ **Detecção de Erros**: Encontra console.log, typos, problemas de segurança
+
+Similar ao `.claude` do Claude, o Cursor usa a pasta `.cursor/` para configurações de projeto que podem ser versionadas e compartilhadas com a equipe.
+
+## 📁 Estrutura do Projeto
+
+```
+.cursor/
+├── mcp.json                    # Configuração dos servidores MCP
+├── rules.md                    # Regras e padrões do projeto
+├── templates/
+│   └── pr-template.md          # Template de Pull Request
+└── commands/                   # Comandos personalizados
+    ├── organize-commits.md     # Organiza alterações em commits
+    ├── commit.md               # Gera commits atômicos
+    ├── PR.md                   # Cria Pull Requests
+    └── code-review.md          # Revisa código
+
+.gitignore                      # Protege informações sensíveis
+README.md                       # Esta documentação
+```
+
+## 🚀 Instalação
+
+### 1. Pré-requisitos
+
+```bash
+# Node.js (para MCPs)
+node --version  # v18+ recomendado
+
+# Git
+git --version
+
+# GitHub CLI (para comando /PR)
+gh --version
+# Se não tiver instalado:
+# macOS: brew install gh
+# Outros: https://cli.github.com
+```
+
+### 2. Configuração Rápida
+
+#### Opção A: Novo Projeto
+
+```bash
+# Clone ou copie esta estrutura para seu projeto
+git clone <este-repo> meu-projeto
+cd meu-projeto
+
+# Remova o git existente e inicialize novo
+rm -rf .git
+git init
+```
+
+#### Opção B: Projeto Existente
+
+```bash
+# Copie a pasta .cursor para seu projeto
+cp -r .cursor /caminho/do/seu/projeto/
+cp .gitignore /caminho/do/seu/projeto/
+```
+
+### 3. Configure GitHub CLI (para /PR)
+
+```bash
+# Autentique com GitHub
+gh auth login
+
+# Teste a autenticação
+gh auth status
+```
+
+### 4. Configure Token do GitHub (opcional)
+
+Para funcionalidades avançadas do MCP GitHub:
+
+```bash
+# Crie um token em: https://github.com/settings/tokens
+# Scopes necessários: repo, read:org
+
+# Adicione ao arquivo .cursor/mcp.json
+# GITHUB_PERSONAL_ACCESS_TOKEN: "seu_token_aqui"
+
+# ⚠️ IMPORTANTE: Não commite o token!
+# Use variáveis de ambiente ou arquivo local
+```
+
+### 5. Abra no Cursor
+
+```bash
+# Abra o projeto no Cursor
+cursor .
+
+# Ou se já estiver no Cursor, abra a pasta do projeto
+# File > Open Folder
+```
+
+## 🎮 Comandos Disponíveis
+
+No chat do Cursor, digite `/` para ver todos os comandos. Aqui estão os principais:
+
+### `/organize-commits`
+
+**Analisa `git status` e organiza alterações em commits isolados**
+
+```
+💡 Use quando:
+- Fez várias mudanças não relacionadas
+- Quer separar em commits atômicos
+- Precisa organizar histórico antes de push
+```
+
+**Exemplo de uso:**
+```
+Você: /organize-commits
+
+IA: Analisando alterações...
+📦 Commit 1: feat(auth): adiciona OAuth
+   - src/auth/oauth.js
+   - src/auth/oauth.test.js
+
+📦 Commit 2: fix(api): corrige timeout
+   - src/api/client.js
+
+Deseja proceder?
+```
+
+### `/commit`
+
+**Gera mensagem de commit atômico seguindo Conventional Commits**
+
+```
+💡 Use quando:
+- Suas mudanças estão prontas para commit
+- Quer mensagem padronizada
+- Quer verificar se commit é atômico
+```
+
+**Exemplo de uso:**
+```
+Você: /commit
+
+IA: Analisando suas mudanças...
+
+📝 Mensagem proposta:
+feat(payment): adiciona suporte para Pix
+
+Implementa pagamento via Pix com validação
+de chave e QR code dinâmico.
+
+Closes #234
+```
+
+**Tipos disponíveis:**
+- `feat`: Nova funcionalidade
+- `fix`: Correção de bug
+- `docs`: Documentação
+- `style`: Formatação
+- `refactor`: Refatoração
+- `perf`: Performance
+- `test`: Testes
+- `chore`: Manutenção
+
+### `/PR` ou `/pr`
+
+**Cria Pull Request automaticamente com GitHub CLI**
+
+```
+💡 Use quando:
+- Suas mudanças estão prontas para review
+- Quer PR com descrição automática
+- Precisa seguir template da equipe
+```
+
+**Exemplo de uso:**
+```
+Você: /PR
+
+IA: Criando Pull Request...
+
+📋 Título: feat(auth): adiciona OAuth e validação
+🏷️ Labels: feature, authentication
+👥 Reviewers: @joao, @maria
+
+✅ PR #234 criado!
+🔗 https://github.com/user/repo/pull/234
+```
+
+**Variações:**
+- `/PR draft` - Cria como draft
+- `/PR to develop` - Para branch develop
+- `/PR quick` - Descrição mínima
+
+### `/code review`
+
+**Revisa código e classifica problemas por severidade**
+
+```
+💡 Use quando:
+- Antes de fazer commit
+- Antes de criar PR
+- Quer revisar código de colega
+- Quer verificar problemas comuns
+```
+
+**Exemplo de uso:**
+```
+Você: /code review
+
+IA: Analisando código...
+
+📊 Encontrei 12 problemas:
+🔴 Crítico: 1
+🟠 High: 2
+🟡 Medium: 6
+🟢 Low: 3
+
+🔴 CRÍTICO
+1. SQL Injection em src/api/users.js:45
+   Correção: Use prepared statements
+
+🟠 HIGH
+1. Async sem error handling em src/payment.js:28
+   Correção: Adicione try-catch
+
+[...]
+```
+
+**Variações:**
+- `/code review all` - Tudo modificado
+- `/code review --fix` - Com correções automáticas
+- `/code review --critical` - Apenas crítico/high
+- `/code review security` - Foca em segurança
+
+## ⚙️ Configuração MCP
+
+Os MCPs (Model Context Protocol) permitem que o Cursor interaja com Git, filesystem e GitHub.
+
+### Arquivo: `.cursor/mcp.json`
+
+```json
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."]
+    },
+    "git": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-git", "--repository", "."]
+    },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": ""
+      }
+    }
+  }
+}
+```
+
+### Configuração Local (com tokens)
+
+Para tokens sensíveis, crie `.cursor/mcp.json.local`:
+
+```json
+{
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_seu_token_aqui"
+      }
+    }
+  }
+}
+```
+
+⚠️ Este arquivo está no `.gitignore` e não será commitado.
+
+## 📖 Guia de Uso
+
+### Fluxo de Trabalho Típico
+
+```bash
+# 1. Trabalhe normalmente no código
+vim src/feature.js
+
+# 2. Antes de commitar, revise o código
+# No Cursor: /code review
+
+# 3. Organize as mudanças em commits atômicos
+# No Cursor: /organize-commits
+
+# 4. Ou crie commit único se mudança já for atômica
+# No Cursor: /commit
+
+# 5. Quando pronto para PR
+# No Cursor: /PR
+
+# 6. Aguarde review e merge!
+```
+
+### Exemplo Completo
+
+**Cenário:** Você trabalhou em várias coisas ao mesmo tempo
+
+```bash
+# Estado atual
+$ git status
+modified: src/auth/login.js       # Feature: OAuth
+modified: src/auth/password.js    # Feature: validação
+modified: src/api/timeout.js      # Fix: timeout
+modified: README.md               # Docs: atualização
+```
+
+**No Cursor:**
+
+```
+Você: /organize-commits
+
+IA: Detectei 4 áreas diferentes. Sugestão:
+
+📦 Commit 1: feat(auth): adiciona login OAuth
+   - src/auth/login.js
+
+📦 Commit 2: feat(auth): adiciona validação de senha forte
+   - src/auth/password.js
+
+📦 Commit 3: fix(api): corrige timeout em requests
+   - src/api/timeout.js
+
+📦 Commit 4: docs: atualiza guia de autenticação
+   - README.md
+
+Você: Sim, perfeito!
+
+IA: ✅ 4 commits criados com sucesso!
+
+Você: /code review
+
+IA: Revisando todos os commits...
+✅ Nenhum problema encontrado! Código está limpo.
+
+Você: /PR
+
+IA: ✅ PR #456 criado!
+🔗 https://github.com/empresa/projeto/pull/456
+```
+
+## 💡 Boas Práticas
+
+### Commits Atômicos
+
+✅ **BOM - Um commit, uma responsabilidade:**
+```
+feat(auth): adiciona validação de email
+```
+
+❌ **RUIM - Várias responsabilidades:**
+```
+feat: adiciona validação, corrige bug, atualiza deps
+```
+
+### Mensagens de Commit
+
+✅ **BOM - Específico e claro:**
+```
+fix(cart): corrige cálculo de desconto em produtos combo
+```
+
+❌ **RUIM - Genérico:**
+```
+fix: corrige bug
+```
+
+### Quando Usar Cada Comando
+
+| Situação | Comando | Por quê |
+|----------|---------|---------|
+| Múltiplas mudanças | `/organize-commits` | Separa em commits lógicos |
+| Uma mudança pronta | `/commit` | Gera mensagem padronizada |
+| Antes de commitar | `/code review` | Encontra problemas |
+| Mudanças prontas para review | `/PR` | Cria PR automaticamente |
+
+## 🔧 Troubleshooting
+
+### Comando não aparece ao digitar `/`
+
+**Solução:**
+```bash
+# Verifique se arquivos .md estão em .cursor/commands/
+ls -la .cursor/commands/
+
+# Reinicie o Cursor
+# Cmd+Q (Mac) ou feche completamente
+```
+
+### GitHub CLI não funciona
+
+**Solução:**
+```bash
+# Instale o gh CLI
+brew install gh  # macOS
+# ou https://cli.github.com
+
+# Autentique
+gh auth login
+
+# Teste
+gh auth status
+```
+
+### MCP não está funcionando
+
+**Solução:**
+```bash
+# Verifique se Node.js está instalado
+node --version  # Precisa ser v18+
+
+# Teste manualmente
+npx -y @modelcontextprotocol/server-git --help
+
+# Verifique o arquivo mcp.json
+cat .cursor/mcp.json
+```
+
+### Token do GitHub não funciona
+
+**Solução:**
+```bash
+# Crie novo token: https://github.com/settings/tokens
+# Scopes necessários: repo, read:org
+
+# Use variável de ambiente
+export GITHUB_PERSONAL_ACCESS_TOKEN="seu_token"
+
+# Ou crie arquivo local (não commitado)
+# .cursor/mcp.json.local
+```
+
+### Comandos funcionam mas não fazem commits
+
+**Comportamento esperado:** Os comandos **sugerem** mensagens e organização, mas você precisa confirmar. Eles não fazem commits automaticamente sem sua permissão.
+
+## 🤝 Contribuindo
+
+Para adicionar novos comandos:
+
+1. Crie arquivo `.cursor/commands/nome-do-comando.md`
+2. Siga o padrão dos comandos existentes
+3. Adicione documentação neste README
+4. Teste o comando no Cursor
+
+## 📝 Licença
+
+Esta configuração é de código aberto. Use, modifique e compartilhe!
+
+## 🔗 Links Úteis
+
+- [Cursor IDE](https://cursor.sh)
+- [Model Context Protocol](https://modelcontextprotocol.io)
+- [Conventional Commits](https://www.conventionalcommits.org)
+- [GitHub CLI](https://cli.github.com)
+- [Git Best Practices](https://git-scm.com/book/en/v2)
+
+---
+
+**Criado com ❤️ para automatizar seu fluxo de trabalho de desenvolvimento**
+
+Dúvidas? Abra uma issue ou PR!
+

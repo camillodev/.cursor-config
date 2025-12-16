@@ -1,0 +1,42 @@
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm
+.eslintcache
+*.tsbuildinfo
+
+# Build
+dist/
+build/
+out/
+
+# Test
+coverage/
+.nyc_output/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+*.log
+
+# Local
+.env
+.env.local
+*.local
+
+# Backup
+*.backup.*
+.cursor.backup.*
+
+# Package specific
+.cursor/  # Não versionar .cursor do próprio package, apenas templates

@@ -1,0 +1,79 @@
+#!/usr/bin/env node
+
+/**
+ * cursor-config CLI
+ * Instala configuração do Cursor IDE em projetos
+ */
+
+const { install } = require('../src/install');
+const path = require('path');
+const fs = require('fs');
+
+// Cores para output
+const colors = {
+  green: '\x1b[32m',
+  yellow: '\x1b[33m',
+  red: '\x1b[31m',
+  blue: '\x1b[34m',
+  reset: '\x1b[0m',
+  bold: '\x1b[1m'
+};
+
+function log(message, color = 'reset') {
+  console.log(`${colors[color]}${message}${colors.reset}`);
+}
+
+function showHelp() {
+  log('\n🚀 cursor-config - Configuração do Cursor IDE\n', 'bold');
+  log('Uso:', 'bold');
+  log('  cursor-config              Instala configuração no projeto atual');
+  log('  cursor-config --help       Mostra esta ajuda');
+  log('  cursor-config --version    Mostra versão');
+  log('  cursor-config --force      Sobrescreve .cursor existente\n');
+  log('Exemplos:', 'bold');
+  log('  npx cursor-config');
+  log('  npm install -g cursor-config && cursor-config\n');
+  log('Documentação:', 'bold');
+  log('  https://github.com/rafae/cursor-config\n', 'blue');
+}
+
+function showVersion() {
+  const packageJson = require('../package.json');
+  log(`\ncursor-config v${packageJson.version}\n`, 'bold');
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  
+  // Parse flags
+  if (args.includes('--help') || args.includes('-h')) {
+    showHelp();
+    process.exit(0);
+  }
+  
+  if (args.includes('--version') || args.includes('-v')) {
+    showVersion();
+    process.exit(0);
+  }
+  
+  const force = args.includes('--force') || args.includes('-f');
+  
+  // Executa instalação
+  try {
+    await install({ force });
+  } catch (error) {
+    log(`\n❌ Erro: ${error.message}\n`, 'red');
+    if (error.stack && process.env.DEBUG) {
+      console.error(error.stack);
+    }
+    process.exit(1);
+  }
+}
+
+// Executa se chamado diretamente
+if (require.main === module) {
+  main();
+}
+
+module.exports = { main, showHelp, showVersion };
+
