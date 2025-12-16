@@ -5,6 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const readline = require('readline');
 
 // Cores para output
 const colors = {
@@ -109,6 +110,125 @@ function mergeGitignore(projectPath) {
 }
 
 /**
+ * Cria interface readline para entrada do usuário
+ */
+function createReadlineInterface() {
+  return readline.createInterface({
+    input: process.stdin,
+    output: process.stdout
+  });
+}
+
+/**
+ * Pergunta ao usuário e retorna a resposta
+ */
+function question(rl, query) {
+  return new Promise(resolve => {
+    rl.question(query, resolve);
+  });
+}
+
+/**
+ * Solicita tokens dos MCPs interativamente
+ */
+async function requestMCPTokens(cursorPath) {
+  const rl = createReadlineInterface();
+  const tokens = {};
+  
+  try {
+    log('\n🔐 Configuração de Tokens MCP\n', 'bold');
+    log('Alguns MCPs precisam de tokens para funcionar completamente.', 'yellow');
+    log('Você pode pular esta etapa e configurar depois, se preferir.\n', 'yellow');
+    
+    // GitHub Personal Access Token
+    log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'blue');
+    log('📦 GitHub MCP (opcional, mas recomendado)', 'bold');
+    log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'blue');
+    log('', 'reset');
+    log('✨ Funcionalidades:', 'yellow');
+    log('   • Criar Pull Requests automaticamente', 'yellow');
+    log('   • Interagir com repositórios GitHub', 'yellow');
+    log('   • Acessar informações de issues e PRs', 'yellow');
+    log('', 'reset');
+    log('🔗 Como obter o token:', 'bold');
+    log('', 'reset');
+    log('   1️⃣  Acesse: https://github.com/settings/tokens/new', 'blue');
+    log('   2️⃣  Dê um nome ao token (ex: "Cursor MCP")', 'blue');
+    log('   3️⃣  Selecione os scopes necessários:', 'blue');
+    log('      ✓ repo (acesso completo aos repositórios)', 'blue');
+    log('      ✓ read:org (leitura de organizações)', 'blue');
+    log('   4️⃣  Clique em "Generate token"', 'blue');
+    log('   5️⃣  ⚠️  COPIE O TOKEN AGORA (você só verá uma vez!)', 'red');
+    log('', 'reset');
+    log('📚 Documentação completa:', 'blue');
+    log('   https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token', 'blue');
+    log('', 'reset');
+    
+    const githubToken = await question(rl, '🔑 Cole seu GitHub Personal Access Token aqui (ou Enter para pular): ');
+    
+    if (githubToken.trim()) {
+      // Valida formato básico do token GitHub (começa com ghp_)
+      if (githubToken.trim().startsWith('ghp_') || githubToken.trim().startsWith('github_pat_')) {
+        tokens.github = githubToken.trim();
+        log('✅ Token GitHub salvo com sucesso!', 'green');
+      } else {
+        log('⚠️  Token não parece estar no formato correto (deve começar com ghp_ ou github_pat_)', 'yellow');
+        const confirm = await question(rl, '   Deseja continuar mesmo assim? (s/N): ');
+        if (confirm.toLowerCase() === 's' || confirm.toLowerCase() === 'sim') {
+          tokens.github = githubToken.trim();
+          log('✅ Token GitHub salvo!', 'green');
+        } else {
+          log('⏭️  Token GitHub não foi salvo.', 'yellow');
+        }
+      }
+    } else {
+      log('⏭️  GitHub token pulado.', 'yellow');
+      log('💡 Você pode adicionar depois criando .cursor/mcp.json.local', 'yellow');
+      log('   Veja: https://github.com/rafae/cursor-config#configuração-mcp', 'blue');
+    }
+    
+    log('', 'reset');
+    
+  } finally {
+    rl.close();
+  }
+  
+  // Cria mcp.json.local se houver tokens
+  if (Object.keys(tokens).length > 0) {
+    const mcpLocalPath = path.join(cursorPath, 'mcp.json.local');
+    const mcpLocalConfig = {
+      mcpServers: {}
+    };
+    
+    if (tokens.github) {
+      mcpLocalConfig.mcpServers.github = {
+        command: "npx",
+        args: ["-y", "@modelcontextprotocol/server-github"],
+        env: {
+          GITHUB_PERSONAL_ACCESS_TOKEN: tokens.github
+        }
+      };
+    }
+    
+    fs.writeFileSync(mcpLocalPath, JSON.stringify(mcpLocalConfig, null, 2), 'utf-8');
+    log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'green');
+    log('✅ Arquivo .cursor/mcp.json.local criado com seus tokens!', 'green');
+    log('🔒 Este arquivo está no .gitignore e NÃO será commitado.', 'yellow');
+    log('💡 Seus tokens estão seguros e não serão versionados.', 'yellow');
+    log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'green');
+    log('', 'reset');
+  } else {
+    log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'yellow');
+    log('💡 Você pode adicionar tokens depois criando .cursor/mcp.json.local', 'yellow');
+    log('📚 Documentação: https://github.com/rafae/cursor-config#configuração-mcp', 'blue');
+    log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'yellow');
+    log('', 'reset');
+  }
+  
+  return tokens;
+}
+
+/**
  * Instala configuração
  */
 async function install(options = {}) {
@@ -150,6 +270,9 @@ async function install(options = {}) {
   // Atualiza .gitignore
   log('\n📝 Atualizando .gitignore...', 'yellow');
   mergeGitignore(projectPath);
+  
+  // Solicita tokens dos MCPs
+  await requestMCPTokens(cursorPath);
   
   // Verifica se é repositório Git
   const isGitRepo = fs.existsSync(path.join(projectPath, '.git'));
