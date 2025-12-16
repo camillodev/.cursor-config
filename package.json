@@ -7,8 +7,7 @@
     "cursor-config": "./bin/cursor-config"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "prepublishOnly": "npm test"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [
     "cursor",
