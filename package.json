@@ -1,10 +1,10 @@
 {
   "name": "cursor-config",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Configuração profissional do Cursor IDE com automação de commits atômicos, code review e Pull Requests",
   "main": "bin/cursor-config",
   "bin": {
-    "cursor-config": "./bin/cursor-config"
+    "cursor-config": "bin/cursor-config"
   },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -28,7 +28,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/rafae/cursor-config.git"
+    "url": "git+https://github.com/rafae/cursor-config.git"
   },
   "bugs": {
     "url": "https://github.com/rafae/cursor-config/issues"
