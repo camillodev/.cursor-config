@@ -1,0 +1,31 @@
+# Arquivos de desenvolvimento
+.git/
+.cursor/
+node_modules/
+*.backup.*
+*.log
+
+# Scripts locais
+install.sh
+
+# Documentação extra (não incluir no pacote)
+README.md.old
+QUICK_START.md
+SETUP_GITHUB.md
+.gitignore
+
+# Arquivos temporários
+.DS_Store
+*.swp
+*.swo
+*~
+
+# Testes e cobertura
+coverage/
+.nyc_output/
+test-results/
+
+# Build artifacts
+dist/
+build/
+*.tgz
