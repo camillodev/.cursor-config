@@ -41,4 +41,4 @@ Thumbs.db
 # Package specific
 .cursor/  # Não versionar .cursor do próprio package, apenas templates
 .tgz
-
+/tmp/*

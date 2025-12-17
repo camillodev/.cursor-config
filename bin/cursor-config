@@ -6,6 +6,7 @@
  */
 
 const { install } = require('../src/install');
+const { createProject } = require('../src/create');
 const path = require('path');
 const fs = require('fs');
 
@@ -27,11 +28,13 @@ function showHelp() {
   log('\n🚀 cursor-config - Configuração do Cursor IDE\n', 'bold');
   log('Uso:', 'bold');
   log('  cursor-config              Instala configuração no projeto atual');
+  log('  cursor-config create       Cria novo projeto (Full-Stack ou React Native)');
   log('  cursor-config --help       Mostra esta ajuda');
   log('  cursor-config --version    Mostra versão');
   log('  cursor-config --force      Sobrescreve .cursor existente\n');
   log('Exemplos:', 'bold');
   log('  npx cursor-config');
+  log('  npx cursor-config create');
   log('  npm install -g cursor-config && cursor-config\n');
   log('Documentação:', 'bold');
   log('  https://github.com/rafae/cursor-config\n', 'blue');
@@ -56,6 +59,20 @@ async function main() {
     process.exit(0);
   }
   
+  // Handle create command
+  if (args[0] === 'create') {
+    try {
+      await createProject();
+    } catch (error) {
+      log(`\n❌ Erro: ${error.message}\n`, 'red');
+      if (error.stack && process.env.DEBUG) {
+        console.error(error.stack);
+      }
+      process.exit(1);
+    }
+    return;
+  }
+  
   const force = args.includes('--force') || args.includes('-f');
   
   // Executa instalação
@@ -72,7 +89,13 @@ async function main() {
 
 // Executa se chamado diretamente
 if (require.main === module) {
-  main();
+  main().catch((error) => {
+    log(`\n❌ Erro não tratado: ${error.message}\n`, 'red');
+    if (error.stack && process.env.DEBUG) {
+      console.error(error.stack);
+    }
+    process.exit(1);
+  });
 }
 
 module.exports = { main, showHelp, showVersion };

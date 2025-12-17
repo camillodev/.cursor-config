@@ -39,6 +39,18 @@ cursor-config
 
 ## 🎮 Comandos Disponíveis
 
+### CLI Commands
+
+```bash
+cursor-config              # Instala configuração no projeto atual
+cursor-config create       # Cria novo projeto (Full-Stack ou React Native)
+cursor-config --help       # Mostra ajuda
+cursor-config --version    # Mostra versão
+cursor-config --force      # Sobrescreve .cursor existente
+```
+
+### Cursor IDE Commands
+
 Após instalar, no chat do Cursor digite `/` para ver:
 
 | Comando | Descrição |
@@ -49,6 +61,19 @@ Após instalar, no chat do Cursor digite `/` para ver:
 | `/code review` | Revisa código e classifica problemas (Crítico/High/Medium/Low) |
 
 ## 💡 Uso Rápido
+
+### Criar Novo Projeto
+
+```bash
+# Cria projeto Full-Stack ou React Native
+npx cursor-config create
+
+# Menu interativo pergunta:
+# 1. Full-Stack Web (Next.js + NestJS)
+# 2. React Native Mobile
+```
+
+### Instalar Configuração em Projeto Existente
 
 ```bash
 # 1. Instale no seu projeto
@@ -107,9 +132,58 @@ Para documentação completa, FAQ e troubleshooting, veja:
 
 ```bash
 cursor-config              # Instala no projeto atual
+cursor-config create       # Cria novo projeto
 cursor-config --force      # Sobrescreve .cursor existente
 cursor-config --help       # Mostra ajuda
 cursor-config --version    # Mostra versão
+```
+
+## 🚀 Criar Projetos
+
+O comando `cursor-config create` permite criar projetos inicializados com stacks modernas:
+
+### Full-Stack Web (Next.js + NestJS)
+
+Inclui:
+- **Frontend**: Next.js 14+ (App Router), TypeScript, Tailwind CSS, shadcn/ui, Zustand
+- **Backend**: NestJS, TypeScript, Prisma, PostgreSQL, JWT Auth, Swagger
+- **DevOps**: Docker Compose com PostgreSQL
+- **Arquitetura**: SOLID, Clean Code, Atomic Design
+
+Estrutura disponível:
+- **Monorepo**: apps/frontend, apps/backend, packages/shared
+- **Separado**: frontend/, backend/
+
+### React Native Mobile
+
+Inclui:
+- **Framework**: Expo com TypeScript
+- **Navigation**: React Navigation
+- **State Management**: Zustand
+- **Data Fetching**: TanStack Query
+- **Storage**: AsyncStorage
+- **Arquitetura**: Atomic Design
+
+### Exemplo de Uso
+
+```bash
+$ npx cursor-config create
+
+? Escolha o tipo de projeto:
+  ❯ Full-Stack Web (Next.js + NestJS)
+    React Native Mobile
+
+? Estrutura do projeto Full-Stack:
+  ❯ Monorepo (apps/ e packages/)
+    Separado (frontend/ e backend/)
+
+? Nome do projeto: meu-projeto
+
+? Deseja instalar as dependências agora? (y/N) y
+
+✅ Projeto criado em: ./meu-projeto
+📦 Instalando dependências...
+✅ Pronto! Execute: cd meu-projeto && npm run dev
 ```
 
 ## 🤝 Contribuindo
