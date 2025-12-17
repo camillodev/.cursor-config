@@ -16,6 +16,7 @@ Automatize seu fluxo de trabalho Git no Cursor IDE com comandos inteligentes par
 - ✅ **Pull Requests Automáticos**: Cria PRs com GitHub CLI e templates
 - ✅ **Detecção de Erros**: Encontra console.log, typos, problemas de segurança
 - ✅ **MCP Configurado**: Git, Filesystem e GitHub MCPs prontos para usar
+- ✅ **Configuração Interativa de Tokens**: Solicita tokens MCP durante instalação com validação e documentação integrada
 
 ## 🚀 Instalação Rápida
 
@@ -111,6 +112,7 @@ vim src/feature.js
 ```
 .cursor/
 ├── mcp.json              # Configuração MCP (Git, Filesystem, GitHub)
+├── mcp.json.local        # Tokens MCP (criado durante instalação, não versionado)
 ├── rules.md              # Regras e padrões do projeto
 ├── commands/             # Comandos personalizados
 │   ├── organize-commits.md
@@ -120,6 +122,79 @@ vim src/feature.js
 └── templates/
     └── pr-template.md    # Template de Pull Request
 ```
+
+> **Nota**: O arquivo `mcp.json.local` contém tokens sensíveis e está automaticamente no `.gitignore`. Nunca commite este arquivo!
+
+## 🔐 Configuração de Tokens MCP
+
+Durante a instalação, o `cursor-config` solicita interativamente os tokens necessários para os MCPs (Model Context Protocol). Isso permite que você configure tudo de uma vez, sem precisar editar arquivos manualmente.
+
+### Processo de Configuração
+
+Quando você executa `npx cursor-config`, o CLI:
+
+1. **Verifica pré-requisitos** (Node.js, Git, GitHub CLI)
+2. **Copia a configuração** `.cursor/` para seu projeto
+3. **Solicita tokens MCP** (opcional, mas recomendado)
+4. **Cria `mcp.json.local`** automaticamente com seus tokens
+
+### GitHub Personal Access Token
+
+O GitHub MCP permite criar Pull Requests e interagir com repositórios. Para configurá-lo:
+
+#### Durante a Instalação
+
+O CLI mostra instruções passo a passo:
+
+1. Acesse: https://github.com/settings/tokens/new
+2. Dê um nome ao token (ex: "Cursor MCP")
+3. Selecione os scopes necessários:
+   - ✓ `repo` (acesso completo aos repositórios)
+   - ✓ `read:org` (leitura de organizações)
+4. Clique em "Generate token"
+5. ⚠️ **COPIE O TOKEN AGORA** (você só verá uma vez!)
+6. Cole o token quando solicitado pelo CLI
+
+#### Validação Automática
+
+O CLI valida automaticamente o formato do token:
+- Tokens GitHub devem começar com `ghp_` ou `github_pat_`
+- Se o formato estiver incorreto, você pode confirmar mesmo assim
+
+#### Configuração Manual (Depois)
+
+Se você pulou a configuração durante a instalação, pode adicionar o token depois:
+
+1. Crie o arquivo `.cursor/mcp.json.local`:
+```json
+{
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "seu_token_aqui"
+      }
+    }
+  }
+}
+```
+
+2. Substitua `seu_token_aqui` pelo seu token GitHub
+
+### Segurança dos Tokens
+
+🔒 **Importante**: 
+- O arquivo `mcp.json.local` está automaticamente no `.gitignore`
+- **NUNCA** commite este arquivo no Git
+- Tokens são salvos apenas localmente no seu projeto
+- Cada desenvolvedor deve criar seu próprio token
+
+### Documentação Completa
+
+Para mais informações sobre tokens GitHub:
+- [Criar Personal Access Token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token)
+- [Scopes do GitHub API](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scoping-oauth-apps)
 
 ## 📚 Documentação Completa
 

@@ -1,6 +1,6 @@
 {
   "name": "cursor-config",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Configuração profissional do Cursor IDE com automação de commits atômicos, code review e Pull Requests",
   "main": "bin/cursor-config",
   "bin": {
